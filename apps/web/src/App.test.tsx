@@ -129,8 +129,7 @@ describe("App", () => {
 
     expect(await screen.findByText("Start here")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Add task" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Task title cannot be empty");
+    expect(screen.getByRole("button", { name: "Add task" })).toBeDisabled();
 
     await user.type(screen.getByPlaceholderText("Add a new task"), "Write docs");
     await user.click(screen.getByRole("button", { name: "Add task" }));

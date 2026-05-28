@@ -3,8 +3,14 @@ import type { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 import { createTodoService, type TodoRepository, ValidationError } from "./todos/service.js";
 
-function parseId(rawId: string) {
-  const id = Number(rawId);
+function parseId(rawId: string | string[] | undefined) {
+  const normalizedId = Array.isArray(rawId) ? rawId[0] : rawId;
+
+  if (typeof normalizedId !== "string") {
+    throw new ValidationError("Todo id must be a positive integer");
+  }
+
+  const id = Number(normalizedId);
 
   if (!Number.isInteger(id) || id <= 0) {
     throw new ValidationError("Todo id must be a positive integer");

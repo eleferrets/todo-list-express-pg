@@ -174,7 +174,7 @@ export function App() {
         </form>
 
         <div className="toolbar">
-          <div className="filters" role="tablist" aria-label="Task filters">
+          <div className="filters" aria-label="Task filters">
             {(Object.keys(filterLabels) as TodoFilter[]).map((option) => (
               <button
                 key={option}
