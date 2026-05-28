@@ -63,6 +63,15 @@ export function createApp(repository: TodoRepository) {
     }
   });
 
+  app.delete("/api/todos/completed", async (_request: Request, response: Response, next: NextFunction) => {
+    try {
+      await service.clearCompleted();
+      response.status(204).send();
+    } catch (error) {
+      next(error);
+    }
+  });
+
   app.delete("/api/todos/:id", async (request: Request, response: Response, next: NextFunction) => {
     try {
       const id = parseId(request.params.id);
@@ -73,15 +82,6 @@ export function createApp(repository: TodoRepository) {
         return;
       }
 
-      response.status(204).send();
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  app.delete("/api/todos/completed", async (_request: Request, response: Response, next: NextFunction) => {
-    try {
-      await service.clearCompleted();
       response.status(204).send();
     } catch (error) {
       next(error);

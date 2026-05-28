@@ -42,3 +42,5 @@ npm run db:down
 Copy `.env.example` to `.env` and edit if you need custom credentials. The default `DATABASE_URL` assumes Postgres running on localhost.
 
 Note: this repo links the shared package locally using file-based linking (`file:../../packages/shared`) to avoid workspace protocol differences across NPM versions. The workspace tests are run from the root with `npm test`.
+
+Access the application on http://localhost:3000/
