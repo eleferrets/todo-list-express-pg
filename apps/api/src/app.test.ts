@@ -31,4 +31,16 @@ describe("api app", () => {
     expect(response.status).toBe(400);
     expect(response.body.error).toMatch(/empty/i);
   });
+
+  it("rejects malformed json bodies with a bad request", async () => {
+    const app = createApp(createMemoryTodoRepository());
+
+    const response = await request(app)
+      .post("/api/todos")
+      .set("Content-Type", "application/json")
+      .send('{"title":');
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toMatch(/json|parse|unexpected/i);
+  });
 });

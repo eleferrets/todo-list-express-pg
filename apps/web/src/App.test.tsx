@@ -167,23 +167,65 @@ describe("App", () => {
     await user.click(screen.getByRole("checkbox", { name: "Mark Ship feature as complete" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
 
-    await user.click(screen.getByRole("button", { name: "Active" }));
-    expect(await screen.findByText("No tasks yet. Add one to get started.")).toBeInTheDocument();
-
     await user.click(screen.getByRole("button", { name: "All" }));
     expect(await screen.findByText("Ship feature")).toBeInTheDocument();
 
-    await user.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    const editButtons = screen.getAllByRole("button", { name: "Edit" });
+    const editButton = editButtons[0];
+
+    if (!editButton) {
+      throw new Error("Expected an edit button to be present");
+    }
+
+    await user.click(editButton);
     const editInput = await screen.findByLabelText("Edit Ship feature");
     await user.clear(editInput);
     await user.type(editInput, "Ship it");
     await user.click(screen.getByRole("button", { name: "Save" }));
 
     expect(await screen.findByText("Ship it")).toBeInTheDocument();
+  });
+
+  it("shows global counts and clears completed tasks while filtered", async () => {
+    const fetchMock = createApiMock([
+      {
+        id: 1,
+        title: "Ship feature",
+        completed: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        id: 2,
+        title: "Review notes",
+        completed: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ]);
+
+    vi.stubGlobal("fetch", fetchMock);
+
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByText("Ship feature")).toBeInTheDocument();
+    expect(screen.getByText("Review notes")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Active" }));
+
+    expect(await screen.findByText("Ship feature")).toBeInTheDocument();
+    expect(screen.queryByText("Review notes")).not.toBeInTheDocument();
+    expect(screen.getByText(/1 tasks remaining/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 completed/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear completed" })).toBeEnabled();
 
     await user.click(screen.getByRole("button", { name: "Clear completed" }));
-    expect(await screen.findByText("No tasks yet. Add one to get started.")).toBeInTheDocument();
-    expect(screen.queryByText("Ship it")).not.toBeInTheDocument();
+
+    expect(await screen.findByText("Ship feature")).toBeInTheDocument();
     expect(screen.queryByText("Review notes")).not.toBeInTheDocument();
+    expect(screen.getByText(/1 tasks remaining/i)).toBeInTheDocument();
+    expect(screen.getByText(/0 completed/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear completed" })).toBeDisabled();
   });
 });

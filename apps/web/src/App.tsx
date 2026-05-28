@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { clearCompleted, createTodo, deleteTodo, fetchTodos, updateTodo } from "./api.js";
 import type { Todo, TodoFilter } from "@amplify-federal/shared";
@@ -10,7 +10,8 @@ const filterLabels: Record<TodoFilter, string> = {
 };
 
 export function App() {
-  const [todos, setTodos] = useState<Todo[]>([]);
+  const [visibleTodos, setVisibleTodos] = useState<Todo[]>([]);
+  const [allTodos, setAllTodos] = useState<Todo[]>([]);
   const [filter, setFilter] = useState<TodoFilter>("all");
   const [newTitle, setNewTitle] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -25,9 +26,10 @@ export function App() {
     async function load() {
       setLoading(true);
       try {
-        const nextTodos = await fetchTodos(filter);
+        const [nextVisibleTodos, nextAllTodos] = await Promise.all([fetchTodos(filter), fetchTodos("all")]);
         if (!cancelled) {
-          setTodos(nextTodos);
+          setVisibleTodos(nextVisibleTodos);
+          setAllTodos(nextAllTodos);
           setError(null);
         }
       } catch (loadError) {
@@ -48,12 +50,13 @@ export function App() {
     };
   }, [filter]);
 
-  const remainingCount = useMemo(() => todos.filter((todo) => !todo.completed).length, [todos]);
-  const completedCount = todos.length - remainingCount;
+  const remainingCount = allTodos.filter((todo) => !todo.completed).length;
+  const completedCount = allTodos.length - remainingCount;
 
   async function refreshTodos() {
-    const nextTodos = await fetchTodos(filter);
-    setTodos(nextTodos);
+    const [nextVisibleTodos, nextAllTodos] = await Promise.all([fetchTodos(filter), fetchTodos("all")]);
+    setVisibleTodos(nextVisibleTodos);
+    setAllTodos(nextAllTodos);
   }
 
   async function handleAdd(event: FormEvent<HTMLFormElement>) {
@@ -205,11 +208,11 @@ export function App() {
 
         {loading ? <p className="status">Loading tasks...</p> : null}
 
-        {!loading && todos.length === 0 ? <p className="status">No tasks yet. Add one to get started.</p> : null}
+        {!loading && visibleTodos.length === 0 ? <p className="status">No tasks yet. Add one to get started.</p> : null}
 
         {!loading ? (
           <ul className="todo-list">
-            {todos.map((todo) => {
+            {visibleTodos.map((todo) => {
               const isEditing = editingId === todo.id;
 
               return (

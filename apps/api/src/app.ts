@@ -89,6 +89,11 @@ export function createApp(repository: TodoRepository) {
   });
 
   app.use((error: unknown, _request: Request, response: Response, _next: NextFunction) => {
+    if (error instanceof SyntaxError && "body" in error) {
+      response.status(400).json({ error: "Malformed JSON body" });
+      return;
+    }
+
     if (error instanceof ValidationError) {
       response.status(400).json({ error: error.message });
       return;
