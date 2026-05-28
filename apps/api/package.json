@@ -1,0 +1,27 @@
+{
+  "name": "@amplify-federal/api",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "test": "vitest run",
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@amplify-federal/shared": "file:../../packages/shared",
+    "express": "^5.1.0",
+    "pg": "^8.16.2",
+    "dotenv": "^16.1.4"
+  },
+  "devDependencies": {
+    "@types/supertest": "^6.0.3",
+    "@types/express": "^5.0.2",
+    "@types/node": "^22.15.29",
+    "@types/pg": "^8.15.3",
+    "supertest": "^7.1.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
